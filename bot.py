@@ -56,8 +56,8 @@ MENU_HEADER = (
     "💬 <b>«Чи вам є 18+ і ви палите (використовуєте нікотинові продукти)?»</b>\n\n"
 )
 WARN_TEXT = "Якщо відвідувач виглядає молодо — попросіть документ для підтвердження віку."
-MENU_WARN_RED = f"🚨🔴 <b>{WARN_TEXT}</b>"
-MENU_WARN_DIM = f"⚠️ <i>{WARN_TEXT}</i>"
+MENU_WARN_RED = f"⚠️ <code>{WARN_TEXT}</code>"
+MENU_WARN_BLACK = f"⚠️ <b>{WARN_TEXT}</b>"
 
 MENU_BUTTONS = [
     [("✅ Так", "current"), ("❌ Ні", "gcp_no")],
@@ -603,9 +603,9 @@ def cancel_blink(context: ContextTypes.DEFAULT_TYPE):
 async def _blink_menu_loop(message):
     markup = kb(MENU_BUTTONS)
     try:
-        for i in range(24):  # 24 кроки (~15 сек), завершується на яскравому червоному
-            await asyncio.sleep(1.2)
-            warn_line = MENU_WARN_DIM if i % 2 == 0 else MENU_WARN_RED
+        for i in range(30):  # 30 сек, кожну секунду червоний <-> чорний
+            await asyncio.sleep(1.0)
+            warn_line = MENU_WARN_BLACK if i % 2 == 0 else MENU_WARN_RED
             try:
                 await message.edit_text(
                     MENU_HEADER + warn_line,
