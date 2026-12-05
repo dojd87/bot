@@ -12,10 +12,12 @@ ALLO Consultation Assistant — Telegram-бот для консультанті�
 """
 
 import os
+import asyncio
 import logging
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.constants import ParseMode
+from telegram.error import RetryAfter, TelegramError
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
 from telegram.request import HTTPXRequest
 
@@ -48,17 +50,22 @@ def kb(rows):
 S = {}
 
 # ── 1. GCP (ГОЛОВНЕ МЕНЮ) ────────────────────────────────────
-S["menu"] = (
+MENU_HEADER = (
     "🛡️ <b>КРОК 1 — GCP</b>\n\n"
     "Привітайтеся та запитайте:\n\n"
     "💬 <b>«Чи вам є 18+ і ви палите (використовуєте нікотинові продукти)?»</b>\n\n"
-    "⚠️ Якщо відвідувач виглядає молодо — попросіть документ для підтвердження віку.",
-    [
-        [("✅ Так", "current"), ("❌ Ні", "gcp_no")],
-        [("🔄 Інформація про Апгрейд", "upgrade")],
-        [("🛠️ Сервісне обслуговування", "service")],
-    ],
 )
+WARN_TEXT = "Якщо відвідувач виглядає молодо — попросіть документ для підтвердження віку."
+MENU_WARN_RED = f"🚨🔴 <b>{WARN_TEXT}</b>"
+MENU_WARN_DIM = f"⚠️ <i>{WARN_TEXT}</i>"
+
+MENU_BUTTONS = [
+    [("✅ Так", "current"), ("❌ Ні", "gcp_no")],
+    [("🔄 Інформація про Апгрейд", "upgrade")],
+    [("🛠️ Сервісне обслуговування", "service")],
+]
+
+S["menu"] = (MENU_HEADER + MENU_WARN_RED, MENU_BUTTONS)
 S["gcp"] = S["menu"]
 
 S["gcp_no"] = (
@@ -585,6 +592,40 @@ def route(key: str, data: dict):
 
 
 # ─────────────────────────────────────────────────────────────
+# БЛИМАННЯ ПОПЕРЕДЖЕННЯ НА ЕКРАНІ GCP
+# ─────────────────────────────────────────────────────────────
+def cancel_blink(context: ContextTypes.DEFAULT_TYPE):
+    task = context.chat_data.pop("blink_task", None)
+    if task and not task.done():
+        task.cancel()
+
+
+async def _blink_menu_loop(message):
+    markup = kb(MENU_BUTTONS)
+    try:
+        for i in range(24):  # 24 кроки (~15 сек), завершується на яскравому червоному
+            await asyncio.sleep(1.2)
+            warn_line = MENU_WARN_DIM if i % 2 == 0 else MENU_WARN_RED
+            try:
+                await message.edit_text(
+                    MENU_HEADER + warn_line,
+                    parse_mode=ParseMode.HTML,
+                    reply_markup=markup,
+                )
+            except RetryAfter as e:
+                await asyncio.sleep(e.retry_after)
+            except TelegramError:
+                break
+    except asyncio.CancelledError:
+        pass
+
+
+def start_menu_blink(message, context: ContextTypes.DEFAULT_TYPE):
+    cancel_blink(context)
+    context.chat_data["blink_task"] = asyncio.create_task(_blink_menu_loop(message))
+
+
+# ─────────────────────────────────────────────────────────────
 # ОБРОБНИКИ TELEGRAM
 # ─────────────────────────────────────────────────────────────
 async def send_screen(chat, key, text, buttons):
@@ -597,29 +638,35 @@ async def send_screen(chat, key, text, buttons):
     if image:
         with open(image, "rb") as f:
             await chat.send_photo(photo=f)
-    await chat.send_message(text, parse_mode=ParseMode.HTML, reply_markup=kb(buttons))
+    return await chat.send_message(text, parse_mode=ParseMode.HTML, reply_markup=kb(buttons))
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    cancel_blink(context)
     context.user_data.clear()
     text, buttons = S["menu"]
-    await update.message.reply_text(text, parse_mode=ParseMode.HTML, reply_markup=kb(buttons))
+    msg = await update.message.reply_text(text, parse_mode=ParseMode.HTML, reply_markup=kb(buttons))
+    start_menu_blink(msg, context)
 
 
 async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
+    cancel_blink(context)
     key = query.data
     text, buttons = route(key, context.user_data)
 
     has_image = any(os.path.exists(os.path.join(IMAGES_DIR, key + e)) for e in (".jpg", ".jpeg", ".png"))
     if has_image:
-        await send_screen(query.message.chat, key, text, buttons)
+        msg = await send_screen(query.message.chat, key, text, buttons)
     else:
         try:
-            await query.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=kb(buttons))
+            msg = await query.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=kb(buttons))
         except Exception:
-            await query.message.chat.send_message(text, parse_mode=ParseMode.HTML, reply_markup=kb(buttons))
+            msg = await query.message.chat.send_message(text, parse_mode=ParseMode.HTML, reply_markup=kb(buttons))
+
+    if text == S["menu"][0] and msg:
+        start_menu_blink(msg, context)
 
 
 def build_request():
