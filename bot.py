@@ -270,43 +270,115 @@ S["bonds"] = (
     [[("✅ Підходить — до стіків", "fl_b")], [("⬅️ До IQOS ILUMA i", "iluma"), HOME]],
 )
 
-# ── ПІДБІР СТІКІВ ─────────────────────────────────────────────
-_FL_Q = (
-    "💬 <i>«У нас є чотири лінійки стіків — класична, тютюново-ягідна, "
-    "ментолізована та капсульна. Яким смакам Ви надаєте перевагу?»</i>"
-)
+# ── ПІДБІР СТІКІВ (МАТРИЦЯ РЕКОМЕНДАЦІЙ) ──────────────────────
 S["fl_i"] = (
-    "🌈 <b>ПІДБІР СТІКІВ для IQOS ILUMA i</b>\nTEREA / DELIA / LEVIA\n\n" + _FL_Q,
+    "🌈 <b>ПІДБІР СТІКІВ для IQOS ILUMA i</b>\nTEREA / DELIA / LEVIA\n\n"
+    "💬 <i>«В нас є три лінійки стіків — класична, тютюново-ягідна та ментолізована. "
+    "Яким смакам Ви надаєте перевагу? Чистим тютюновим чи фруктовим з ментолом?»</i>",
     [
-        [("🟤 Тютюнові", "fi_tob"), ("🟢 Ментолові", "fi_men")],
-        [("🟣 Фруктові", "fi_fruit"), ("🔵 Капсульні", "fi_caps")],
+        [("🟤 Тютюнові", "fi_tob"), ("🍓 Фруктові / Ментолові", "fi_fm")],
         [("🍃 Без тютюну (LEVIA)", "fi_levia")],
         [("➡️ Рекомендації перед завершенням", "recs")],
         [HOME],
     ],
 )
+
+S["fi_fm"] = (
+    "🍓 <b>ФРУКТОВІ / МЕНТОЛОВІ TEREA та DELIA</b>\n\n"
+    "Оберіть напрямок смаку:",
+    [
+        [("🟣 Фруктові", "fi_fruit"), ("🟢 Ментолові", "fi_men")],
+        [("🔵 Капсульні", "fi_caps")],
+        [("⬅️ Назад", "fl_i"), HOME],
+    ],
+)
+
 _TO_RECS_I = [[("➡️ Рекомендації перед завершенням", "recs")], [("⬅️ Інший смак", "fl_i"), HOME]]
 
-S["fi_tob"] = ("🟤 <b>Тютюнові:</b> TEREA Silver/Amber/Sienna, DELIA Classic Gold/Red", _TO_RECS_I)
-S["fi_men"] = ("🟢 <b>Ментолові:</b> TEREA Turquoise/Blue, DELIA Classic Green", _TO_RECS_I)
-S["fi_fruit"] = ("🟣 <b>Фруктові:</b> TEREA Purple Wave/Summer Wave, DELIA Purple", _TO_RECS_I)
-S["fi_caps"] = ("🔵 <b>Капсульні:</b> TEREA Sun Pearl/Twilight Pearl/Oasis Pearl", _TO_RECS_I)
-S["fi_levia"] = ("🍃 <b>LEVIA (без тютюну):</b> Amarelo, Zing Ruby, Blush Coral, Zing Azure, Purple Ruby", _TO_RECS_I)
+S["fi_tob"] = (
+    "🟤 <b>Тютюнові TEREA / DELIA:</b>\n\n"
+    "• <b>TEREA Silver</b> — м'який тютюновий\n"
+    "• <b>TEREA Amber</b> — класичний тютюновий\n"
+    "• <b>DELIA Classic Silver</b> — м'який тютюновий\n"
+    "• <b>DELIA Classic Gold</b> — класичний тютюн",
+    [
+        [("🔵 Капсульні", "fi_caps")],
+        [("➡️ Рекомендації перед завершенням", "recs")],
+        [("⬅️ Інший смак", "fl_i"), HOME],
+    ],
+)
+S["fi_caps"] = (
+    "🔵 <b>Капсульні TEREA / DELIA:</b>\n\n"
+    "• <b>TEREA Sun Pearl</b> — кавун з ментолом\n"
+    "• <b>TEREA Twilight Pearl</b> — чорниця з ментолом\n"
+    "• <b>DELIA Coral Capsule</b> — кавун з ментолом\n"
+    "• <b>DELIA Purple Capsule</b> — чорниця з ментолом",
+    _TO_RECS_I,
+)
+S["fi_fruit"] = (
+    "🟣 <b>Фруктові TEREA / DELIA:</b>\n\n"
+    "• <b>TEREA Purple Wave</b> — чорниця з ментолом\n"
+    "• <b>DELIA Classic Purple</b> — шовковиця та ментол",
+    _TO_RECS_I,
+)
+S["fi_men"] = (
+    "🟢 <b>Ментолові TEREA / DELIA:</b>\n\n"
+    "• <b>TEREA Turquoise</b> — ментоловий\n"
+    "• <b>DELIA Classic Green</b> — ментоловий",
+    _TO_RECS_I,
+)
+S["fi_levia"] = (
+    "🍃 <b>LEVIA (без тютюну):</b>\n\n"
+    "• <b>LEVIA Amarelo Purple Pearl</b> — диня та ментол, капсула чорниці\n"
+    "• <b>LEVIA Zing Ruby Pearl</b> — лайм та ментол, капсула полуниці\n"
+    "• <b>LEVIA Blush Coral Pearl</b> — грейпфрут та ментол, капсула кавуна\n"
+    "• <b>LEVIA Purple Ruby Pearl</b> — чорниця та ментол, капсула полуниці\n"
+    "• <b>LEVIA Zing Azure Pearl</b> — цитрус та ментол, капсула м’яти",
+    _TO_RECS_I,
+)
 
 S["fl_b"] = (
-    "🌈 <b>ПІДБІР СТІКІВ для BONDS 2 (BLENDS)</b>\n\n" + _FL_Q,
+    "🌈 <b>ПІДБІР СТІКІВ для BONDS 2 (BLENDS)</b>\n\n"
+    "💬 <i>«В нас є три лінійки стіків — класична, тютюново-ягідна та ментолізована. "
+    "Яким смакам Ви надаєте перевагу? Тютюновим чи фруктовим з ментолом?»</i>",
     [
-        [("🟤 Тютюнові", "fb_tob"), ("🟢 Ментолові", "fb_men")],
-        [("🟣 Фруктові", "fb_fruit"), ("🔵 Капсульні", "fb_caps")],
+        [("🟤 Тютюнові", "fb_tob"), ("🍓 Фруктові / Ментолові", "fb_fm")],
         [("➡️ Рекомендації перед завершенням", "recs")],
         [HOME],
     ],
 )
+
+S["fb_fm"] = (
+    "🍓 <b>ФРУКТОВІ / МЕНТОЛОВІ BLENDS</b>\n\n"
+    "Оберіть напрямок смаку:",
+    [
+        [("🟣 Фруктові", "fb_fruit"), ("🟢 Ментолові", "fb_men")],
+        [("⬅️ Назад", "fl_b"), HOME],
+    ],
+)
+
 _TO_RECS_B = [[("➡️ Рекомендації перед завершенням", "recs")], [("⬅️ Інший смак", "fl_b"), HOME]]
-S["fb_tob"] = ("🟤 <b>Тютюнові BLENDS:</b> Red / Gold / Silver Classics", _TO_RECS_B)
-S["fb_men"] = ("🟢 <b>Ментолові BLENDS:</b> Green Classics", _TO_RECS_B)
-S["fb_fruit"] = ("🟣 <b>Фруктові BLENDS:</b> Purple / Exotic", _TO_RECS_B)
-S["fb_caps"] = ("🔵 <b>Капсульні BLENDS:</b> Purple Caps / Summer Caps / Cerise Caps", _TO_RECS_B)
+
+S["fb_tob"] = (
+    "🟤 <b>Тютюнові BLENDS:</b>\n\n"
+    "• <b>BLENDS Silver Classics</b> — м'який тютюновий\n"
+    "• <b>BLENDS Gold Classics</b> — класичний тютюновий\n"
+    "• <b>BLENDS Red Classics</b> — насичений тютюновий",
+    _TO_RECS_B,
+)
+S["fb_fruit"] = (
+    "🟣 <b>Фруктові BLENDS:</b>\n\n"
+    "• <b>BLENDS Summer Caps</b> — капсула кавун ментол\n"
+    "• <b>BLENDS Purple Caps</b> — капсула чорниця ментол\n"
+    "• <b>BLENDS Purple</b> — чорниця ментол\n"
+    "• <b>BLENDS Exotic</b> — рожева гуава ментол",
+    _TO_RECS_B,
+)
+S["fb_men"] = (
+    "🟢 <b>Ментолові BLENDS:</b>\n\n"
+    "• <b>BLENDS Green Classics</b> — ментоловий",
+    _TO_RECS_B,
+)
 
 # ── ЗАВЕРШЕННЯ ТА РЕКОМЕНДАЦІЇ ────────────────────────────────
 def recs_screen(device: str):
@@ -580,9 +652,9 @@ def route(key: str, data: dict):
     if key == "our_v_no":
         return S["our_need_no_vape"]
 
-    if key in ("iluma", "iluma_levia_first", "vape_levia", "levia", "fl_i"):
+    if key in ("iluma", "iluma_levia_first", "vape_levia", "levia", "fl_i", "fi_fm"):
         data["device"] = "iluma"
-    if key in ("bonds", "fl_b"):
+    if key in ("bonds", "fl_b", "fb_fm"):
         data["device"] = "bonds"
 
     if key == "recs":
